@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Study Guide Dashboard</title><link rel="stylesheet" href="dashboard.css"></head>
+<body>
+<header class="top">
+  <div class="titlebar">
+    <h1>Study Guide</h1>
+    <nav class="tabs" aria-label="Views">
+      <a href="#review" id="tabReview">Review</a>
+      <a href="#settings" id="tabSettings">Settings</a>
+    </nav>
+    <span id="summary" class="muted" aria-live="polite"></span>
+  </div>
+  <div id="reviewBar">
+    <div class="controls">
+      <label>Session <select id="session"></select></label>
+      <label>Show
+        <select id="filter">
+          <option value="all">Everything</option>
+          <option value="review">Not processed</option>
+          <option value="ocr">OCR done, no alt text</option>
+          <option value="done">Alt text done</option>
+          <option value="error">Errors</option>
+          <option value="text">Text entries</option>
+        </select>
+      </label>
+      <button id="md" type="button">Export .md</button>
+      <button id="html" type="button">Export .html</button>
+    </div>
+    <div class="bulk">
+      <label class="chk"><input type="checkbox" id="selAll"> Select all shown</label>
+      <span id="selCount" class="muted">0 selected</span>
+      <button id="bOcr" type="button">Run OCR</button>
+      <button id="bAlt" type="button" title="Runs OCR first on any image that does not have it">Generate alt text</button>
+      <button id="bBoth" type="button" class="primary">OCR + alt text</button>
+      <button id="bDel" type="button" class="danger">Delete</button>
+    </div>
+  </div>
+</header>
+
+<main id="grid"></main>
+
+<section id="settingsView" class="settings" hidden>
+  <p id="saveState" class="saved" aria-live="polite"></p>
+
+  <fieldset><legend>Capture</legend>
+    <label>Auto-capture
+      <select data-setting="mode"><option value="off">Off</option><option value="text">Text only</option><option value="all">Text + images</option></select>
+    </label>
+    <label>Slide screenshots
+      <select data-setting="slideCapture">
+        <option value="manual">Only when I click Capture slide</option>
+        <option value="auto">Automatically after each transcript change</option>
+      </select>
+    </label>
+    <label>Automatic slide delay, ms <input type="number" data-setting="slideDelayMs" min="300" max="10000" step="100"></label>
+    <label class="chk"><input type="checkbox" data-setting="floatButton"> Show a floating Capture slide button on sites with a slide area</label>
+    <div><button type="button" id="resetFab">Reset button position</button></div>
+    <label class="chk"><input type="checkbox" data-setting="unlockSelect"> Unlock text selection on pages that block it</label>
+    <label>Minimum characters for a text selection <input type="number" data-setting="minTextChars" min="1" max="1000"></label>
+    <label>Minimum image size for auto image capture, px <input type="number" data-setting="minImagePx" min="50" max="2000"></label>
+    <label>Time an image must stay visible before auto capture, ms <input type="number" data-setting="dwellMs" min="200" max="20000" step="100"></label>
+    <label>Only capture on these sites <textarea data-setting="allowlist" rows="3" placeholder="One domain per line. Blank allows all sites."></textarea></label>
+  </fieldset>
+
+  <fieldset><legend>Processing</legend>
+    <label>Process images
+      <select data-setting="processMode"><option value="manual">Manually, from the Review tab</option><option value="auto">Automatically after capture</option></select>
+    </label>
+    <label>Study focus <input data-setting="studyFocus" placeholder="Example: Lenovo ThinkAgile and DM series sales training"></label>
+    <p class="hint">Alt text is always one sentence describing the image, followed by every line of OCR text. Editing OCR text updates the alt text automatically unless you edited the alt text yourself.</p>
+  </fieldset>
+
+  <fieldset><legend>Azure AI Vision · OCR</legend>
+    <label>Endpoint <input data-setting="visionEndpoint" placeholder="https://your-vision.cognitiveservices.azure.com"></label>
+    <label>Key <input type="password" data-setting="visionKey" autocomplete="off"></label>
+    <p class="hint">Optional. If blank, the OpenAI model reads the text instead.</p>
+  </fieldset>
+
+  <fieldset><legend>Azure OpenAI · alt text</legend>
+    <label>Endpoint <input data-setting="aoaiEndpoint" placeholder="https://your-resource.openai.azure.com"></label>
+    <label>Key <input type="password" data-setting="aoaiKey" autocomplete="off"></label>
+    <label>Deployment name <input data-setting="aoaiDeployment"></label>
+    <label>API version, deployments route only <input data-setting="aoaiApiVersion"></label>
+    <p class="hint"><span id="routeInfo"></span> <button type="button" id="resetRoute">Detect again</button></p>
+    <div><button type="button" id="testBtn" class="primary">Test Azure connection</button></div>
+    <pre id="testOut" aria-live="polite"></pre>
+  </fieldset>
+
+  <fieldset><legend>Sites</legend>
+    <table class="sites"><thead><tr><th>Site</th><th>Slide area</th><th>Transcript</th><th></th></tr></thead><tbody id="sitesBody"></tbody></table>
+    <p class="hint">Set up a site from Page setup in the side panel.</p>
+  </fieldset>
+
+  <fieldset><legend>Sessions</legend>
+    <label>Current session <select id="setSession"></select></label>
+    <div class="inline"><input id="newSession" placeholder="New session name"><button type="button" id="createSession">Create and switch</button></div>
+    <div><button type="button" id="deleteSession" class="danger">Delete all captures in this session</button></div>
+  </fieldset>
+
+  <fieldset><legend>Keyboard shortcuts</legend>
+    <ul id="shortcuts"></ul>
+    <button type="button" id="editShortcuts">Change shortcuts</button>
+  </fieldset>
+</section>
+
+<dialog id="zoom"><img id="zoomImg" alt=""><form method="dialog"><button type="submit">Close</button></form></dialog>
+<script type="module" src="dashboard.js"></script>
+</body></html>

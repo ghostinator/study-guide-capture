@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Study Guide</title><link rel="stylesheet" href="sidepanel.css"></head>
+<body>
+<header>
+  <button id="snap" type="button" class="snap" title="Alt+Shift+S">📸 Capture slide now</button>
+  <div class="row">
+    <label>Auto-capture
+      <select id="mode"><option value="off">Off</option><option value="text">Text only</option><option value="all">Text + images</option></select>
+    </label>
+    <label>Session <select id="session"></select></label>
+  </div>
+  <div class="row">
+    <button id="dash" type="button" class="primary">Review dashboard</button>
+    <button id="opts" type="button">Settings</button>
+  </div>
+  <div id="status" class="muted" aria-live="polite"></div>
+  <details id="setup">
+    <summary>Page setup <span id="setupSummary" class="muted"></span></summary>
+    <div class="row buttons">
+      <button id="drawR" type="button">Draw slide area</button>
+      <button id="pickT" type="button">Pick transcript</button>
+      <button id="check" type="button">Check this page</button>
+      <button id="resetPicks" type="button" class="danger">Reset this site</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="unlock"> Unlock text selection</label>
+    <div id="pageStatus" class="pstatus" aria-live="polite"></div>
+  </details>
+</header>
+<main>
+  <h2 class="recent">Recent captures</h2>
+  <div id="list"></div>
+</main>
+<script type="module" src="sidepanel.js"></script>
+</body></html>
